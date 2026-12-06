@@ -4,6 +4,14 @@ declare(strict_types=1);
 
 namespace GildedRose;
 
+/**
+ * Applies the Gilded Rose inventory rules to every item, one day at a time.
+ *
+ * Each item category has its own update method, chosen in updateItem(). Items
+ * are mutated in place and never replaced: Item comes from the original kata
+ * and must not be modified, so the new state is written back to the caller's
+ * own objects.
+ */
 final class GildedRose
 {
     private const AGED_BRIE = 'Aged Brie';
@@ -15,6 +23,10 @@ final class GildedRose
     private const SULFURAS = 'Sulfuras, Hand of Ragnaros';
 
     private const MAX_QUALITY = 50;
+
+    private const BACKSTAGE_DOUBLE_BONUS_DAYS_LEFT = 10;
+
+    private const BACKSTAGE_MAX_BONUS_DAYS_LEFT = 5;
 
     /**
      * @param Item[] $items
@@ -101,13 +113,18 @@ final class GildedRose
         }
     }
 
+    /**
+     * Quality bonus for a backstage pass, based on the days left before the
+     * concert: three points when five days or fewer remain, two when ten or
+     * fewer remain, one otherwise.
+     */
     private function backstageIncrement(int $sellIn): int
     {
-        if ($sellIn < 6) {
+        if ($sellIn <= self::BACKSTAGE_MAX_BONUS_DAYS_LEFT) {
             return 3;
         }
 
-        if ($sellIn < 11) {
+        if ($sellIn <= self::BACKSTAGE_DOUBLE_BONUS_DAYS_LEFT) {
             return 2;
         }
 
@@ -116,12 +133,12 @@ final class GildedRose
 
     private function isAgedBrie(Item $item): bool
     {
-        return $item->name == self::AGED_BRIE;
+        return $item->name === self::AGED_BRIE;
     }
 
     private function isBackstagePass(Item $item): bool
     {
-        return $item->name == self::BACKSTAGE_PASSES;
+        return $item->name === self::BACKSTAGE_PASSES;
     }
 
     private function isConjured(Item $item): bool
@@ -131,7 +148,7 @@ final class GildedRose
 
     private function isSulfuras(Item $item): bool
     {
-        return $item->name == self::SULFURAS;
+        return $item->name === self::SULFURAS;
     }
 
     private function isExpired(Item $item): bool
