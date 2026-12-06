@@ -75,25 +75,28 @@ final class GildedRose
 
     private function updateBackstagePass(Item $item): void
     {
-        if ($item->quality < self::MAX_QUALITY) {
-            $this->increaseQuality($item, 1);
-            if ($item->sellIn < 11) {
-                if ($item->quality < self::MAX_QUALITY) {
-                    $this->increaseQuality($item, 1);
-                }
-            }
-            if ($item->sellIn < 6) {
-                if ($item->quality < self::MAX_QUALITY) {
-                    $this->increaseQuality($item, 1);
-                }
-            }
-        }
+        // The bonus depends on the sellIn of the day that just ended, so it is
+        // computed before the daily decrement.
+        $this->increaseQuality($item, $this->backstageIncrement($item->sellIn));
 
         $this->decreaseSellIn($item);
 
         if ($this->isExpired($item)) {
             $item->quality = $item->quality - $item->quality;
         }
+    }
+
+    private function backstageIncrement(int $sellIn): int
+    {
+        if ($sellIn < 6) {
+            return 3;
+        }
+
+        if ($sellIn < 11) {
+            return 2;
+        }
+
+        return 1;
     }
 
     private function isAgedBrie(Item $item): bool
