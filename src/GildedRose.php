@@ -25,16 +25,16 @@ final class GildedRose
     public function updateQuality(): void
     {
         foreach ($this->items as $item) {
-            if ($item->name != self::AGED_BRIE and $item->name != self::BACKSTAGE_PASSES) {
+            if (! $this->isAgedBrie($item) and ! $this->isBackstagePass($item)) {
                 if ($item->quality > 0) {
-                    if ($item->name != self::SULFURAS) {
+                    if (! $this->isSulfuras($item)) {
                         $this->decreaseQuality($item, 1);
                     }
                 }
             } else {
                 if ($item->quality < self::MAX_QUALITY) {
                     $this->increaseQuality($item, 1);
-                    if ($item->name == self::BACKSTAGE_PASSES) {
+                    if ($this->isBackstagePass($item)) {
                         if ($item->sellIn < 11) {
                             if ($item->quality < self::MAX_QUALITY) {
                                 $this->increaseQuality($item, 1);
@@ -49,15 +49,15 @@ final class GildedRose
                 }
             }
 
-            if ($item->name != self::SULFURAS) {
-                $item->sellIn = $item->sellIn - 1;
+            if (! $this->isSulfuras($item)) {
+                $this->decreaseSellIn($item);
             }
 
-            if ($item->sellIn < 0) {
-                if ($item->name != self::AGED_BRIE) {
-                    if ($item->name != self::BACKSTAGE_PASSES) {
+            if ($this->isExpired($item)) {
+                if (! $this->isAgedBrie($item)) {
+                    if (! $this->isBackstagePass($item)) {
                         if ($item->quality > 0) {
-                            if ($item->name != self::SULFURAS) {
+                            if (! $this->isSulfuras($item)) {
                                 $this->decreaseQuality($item, 1);
                             }
                         }
@@ -71,6 +71,31 @@ final class GildedRose
                 }
             }
         }
+    }
+
+    private function isAgedBrie(Item $item): bool
+    {
+        return $item->name == self::AGED_BRIE;
+    }
+
+    private function isBackstagePass(Item $item): bool
+    {
+        return $item->name == self::BACKSTAGE_PASSES;
+    }
+
+    private function isSulfuras(Item $item): bool
+    {
+        return $item->name == self::SULFURAS;
+    }
+
+    private function isExpired(Item $item): bool
+    {
+        return $item->sellIn < 0;
+    }
+
+    private function decreaseSellIn(Item $item): void
+    {
+        $item->sellIn = $item->sellIn - 1;
     }
 
     private function decreaseQuality(Item $item, int $amount): void
