@@ -21,11 +21,11 @@ use ApprovalTests\Approvals;
 class ApprovalTest extends TestCase
 {
 
-    public function testFoo(): void
+    public function testSingleItemAfterOneDay(): void
     {
         $items = [new Item('foo', 0, 0)];
-        $app = new GildedRose($items);
-        $app->updateQuality();
+        $gildedRose = new GildedRose($items);
+        $gildedRose->updateQuality();
 
         Approvals::verifyList($items);
     }
