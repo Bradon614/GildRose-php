@@ -25,51 +25,71 @@ final class GildedRose
     public function updateQuality(): void
     {
         foreach ($this->items as $item) {
-            if (! $this->isAgedBrie($item) and ! $this->isBackstagePass($item)) {
-                if ($item->quality > 0) {
-                    if (! $this->isSulfuras($item)) {
-                        $this->decreaseQuality($item, 1);
+            $this->updateItem($item);
+        }
+    }
+
+    private function updateItem(Item $item): void
+    {
+        if ($this->isSulfuras($item)) {
+            // Legendary item: it is never sold and never loses quality.
+            return;
+        }
+
+        if ($this->isAgedBrie($item)) {
+            $this->updateAgedBrie($item);
+
+            return;
+        }
+
+        if ($this->isBackstagePass($item)) {
+            // Kept inline here on purpose: this branch is extracted, unchanged,
+            // in the next refactoring step.
+            if ($item->quality < self::MAX_QUALITY) {
+                $this->increaseQuality($item, 1);
+                if ($item->sellIn < 11) {
+                    if ($item->quality < self::MAX_QUALITY) {
+                        $this->increaseQuality($item, 1);
                     }
                 }
-            } else {
-                if ($item->quality < self::MAX_QUALITY) {
-                    $this->increaseQuality($item, 1);
-                    if ($this->isBackstagePass($item)) {
-                        if ($item->sellIn < 11) {
-                            if ($item->quality < self::MAX_QUALITY) {
-                                $this->increaseQuality($item, 1);
-                            }
-                        }
-                        if ($item->sellIn < 6) {
-                            if ($item->quality < self::MAX_QUALITY) {
-                                $this->increaseQuality($item, 1);
-                            }
-                        }
-                    }
-                }
-            }
-
-            if (! $this->isSulfuras($item)) {
-                $this->decreaseSellIn($item);
-            }
-
-            if ($this->isExpired($item)) {
-                if (! $this->isAgedBrie($item)) {
-                    if (! $this->isBackstagePass($item)) {
-                        if ($item->quality > 0) {
-                            if (! $this->isSulfuras($item)) {
-                                $this->decreaseQuality($item, 1);
-                            }
-                        }
-                    } else {
-                        $item->quality = $item->quality - $item->quality;
-                    }
-                } else {
+                if ($item->sellIn < 6) {
                     if ($item->quality < self::MAX_QUALITY) {
                         $this->increaseQuality($item, 1);
                     }
                 }
             }
+
+            $this->decreaseSellIn($item);
+
+            if ($this->isExpired($item)) {
+                $item->quality = $item->quality - $item->quality;
+            }
+
+            return;
+        }
+
+        $this->updateNormalItem($item);
+    }
+
+    private function updateNormalItem(Item $item): void
+    {
+        $this->decreaseQuality($item, 1);
+
+        $this->decreaseSellIn($item);
+
+        if ($this->isExpired($item)) {
+            $this->decreaseQuality($item, 1);
+        }
+    }
+
+    private function updateAgedBrie(Item $item): void
+    {
+        $this->increaseQuality($item, 1);
+
+        $this->decreaseSellIn($item);
+
+        if ($this->isExpired($item)) {
+            $this->increaseQuality($item, 1);
         }
     }
 
