@@ -71,4 +71,20 @@ final class ConjuredItemTest extends TestCase
         // The rule targets the "Conjured" category, not one exact item name.
         yield 'another conjured item name' => [self::OTHER_CONJURED_ITEM, 5, 6, 4, 4];
     }
+
+    /**
+     * The recognition rule is a prefix rule, not a search: only a name that
+     * STARTS WITH "Conjured" is a Conjured item. A name that merely contains the
+     * word stays an unknown item and keeps the normal degradation rules, exactly
+     * like any other unrecognised name.
+     */
+    public function testNameContainingConjuredButNotStartingWithItIsNotConjured(): void
+    {
+        $items = [new Item('Mana Cake Conjured', 5, 6)];
+
+        (new GildedRose($items))->updateQuality();
+
+        $this->assertSame(4, $items[0]->sellIn);
+        $this->assertSame(5, $items[0]->quality);
+    }
 }

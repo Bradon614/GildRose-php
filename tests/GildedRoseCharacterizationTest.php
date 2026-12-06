@@ -65,6 +65,9 @@ final class GildedRoseCharacterizationTest extends TestCase
         yield 'normal item at minimum quality' => [self::NORMAL_ITEM, 5, 0, 4, 0];
         yield 'normal item at quality one' => [self::NORMAL_ITEM, 5, 1, 4, 0];
         yield 'normal expired item cannot go below zero' => [self::NORMAL_ITEM, -1, 0, -2, 0];
+        // Quality 2 is the exact point where the doubled loss of an expired
+        // item is swallowed by the floor instead of going below it.
+        yield 'normal expired item whose double loss reaches the floor exactly' => [self::NORMAL_ITEM, -1, 2, -2, 0];
         yield 'normal item built above maximum quality is not normalized' => [self::NORMAL_ITEM, 5, 60, 4, 59];
         // A negative quality given at construction is not corrected either: the
         // guard is 'quality > 0', not a clamp to zero.
@@ -76,6 +79,8 @@ final class GildedRoseCharacterizationTest extends TestCase
         yield 'aged brie at maximum quality' => [self::AGED_BRIE, 5, 50, 4, 50];
         yield 'aged brie on its expiration day' => [self::AGED_BRIE, 0, 48, -1, 50];
         yield 'aged brie already expired' => [self::AGED_BRIE, -1, 49, -2, 50];
+        yield 'aged brie expired at maximum quality stays capped' => [self::AGED_BRIE, -1, 50, -2, 50];
+        yield 'aged brie expired from empty quality gains two points' => [self::AGED_BRIE, -1, 0, -2, 2];
         // Above 50, Aged Brie receives no increment at all (guard 'quality < 50').
         yield 'aged brie built above maximum quality is not normalized' => [self::AGED_BRIE, -1, 60, -2, 60];
 
@@ -90,6 +95,7 @@ final class GildedRoseCharacterizationTest extends TestCase
         yield 'backstage passes capped at 50, ten days left' => [self::BACKSTAGE_PASSES, 10, 49, 9, 50];
         yield 'backstage passes capped at 50, five days left' => [self::BACKSTAGE_PASSES, 5, 49, 4, 50];
         yield 'backstage passes on the concert day' => [self::BACKSTAGE_PASSES, 0, 20, -1, 0];
+        yield 'backstage passes from empty quality gain the full bonus' => [self::BACKSTAGE_PASSES, 5, 0, 4, 3];
         yield 'backstage passes after the concert' => [self::BACKSTAGE_PASSES, -1, 20, -2, 0];
         // Out-of-range qualities are kept as given: the implementation guards
         // ('quality < 50', 'quality > 0') instead of clamping the value.
