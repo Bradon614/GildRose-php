@@ -82,7 +82,8 @@ final class GildedRose
         $this->decreaseSellIn($item);
 
         if ($this->isExpired($item)) {
-            $item->quality = $item->quality - $item->quality;
+            // After the concert the passes are worth nothing.
+            $item->quality = 0;
         }
     }
 
