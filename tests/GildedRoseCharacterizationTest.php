@@ -66,6 +66,9 @@ final class GildedRoseCharacterizationTest extends TestCase
         yield 'normal item at quality one' => [self::NORMAL_ITEM, 5, 1, 4, 0];
         yield 'normal expired item cannot go below zero' => [self::NORMAL_ITEM, -1, 0, -2, 0];
         yield 'normal item built above maximum quality is not normalized' => [self::NORMAL_ITEM, 5, 60, 4, 59];
+        // A negative quality given at construction is not corrected either: the
+        // guard is 'quality > 0', not a clamp to zero.
+        yield 'normal item built below minimum quality is not corrected' => [self::NORMAL_ITEM, -1, -5, -2, -5];
 
         // Aged Brie gains quality, and gains twice as fast once expired.
         yield 'aged brie, ten days left' => [self::AGED_BRIE, 2, 0, 1, 1];
@@ -73,6 +76,8 @@ final class GildedRoseCharacterizationTest extends TestCase
         yield 'aged brie at maximum quality' => [self::AGED_BRIE, 5, 50, 4, 50];
         yield 'aged brie on its expiration day' => [self::AGED_BRIE, 0, 48, -1, 50];
         yield 'aged brie already expired' => [self::AGED_BRIE, -1, 49, -2, 50];
+        // Above 50, Aged Brie receives no increment at all (guard 'quality < 50').
+        yield 'aged brie built above maximum quality is not normalized' => [self::AGED_BRIE, -1, 60, -2, 60];
 
         // Backstage passes: the thresholds 10 and 5 are checked on sellIn
         // BEFORE the daily decrement, hence the 11 / 6 boundary cases below.
@@ -86,6 +91,11 @@ final class GildedRoseCharacterizationTest extends TestCase
         yield 'backstage passes capped at 50, five days left' => [self::BACKSTAGE_PASSES, 5, 49, 4, 50];
         yield 'backstage passes on the concert day' => [self::BACKSTAGE_PASSES, 0, 20, -1, 0];
         yield 'backstage passes after the concert' => [self::BACKSTAGE_PASSES, -1, 20, -2, 0];
+        // Out-of-range qualities are kept as given: the implementation guards
+        // ('quality < 50', 'quality > 0') instead of clamping the value.
+        yield 'backstage passes built above maximum quality get no bonus' => [self::BACKSTAGE_PASSES, 5, 60, 4, 60];
+        yield 'backstage passes above maximum quality are still reset after the concert' => [self::BACKSTAGE_PASSES, -1, 60, -2, 0];
+        yield 'backstage passes built below minimum quality are not floored' => [self::BACKSTAGE_PASSES, 5, -5, 4, -2];
 
         // Sulfuras (legendary): neither sellIn nor quality moves. A Sulfuras
         // built with another quality is kept as is: there is no normalization.
@@ -93,6 +103,7 @@ final class GildedRoseCharacterizationTest extends TestCase
         yield 'sulfuras on the expiration day' => [self::SULFURAS, 0, 80, 0, 80];
         yield 'sulfuras already expired' => [self::SULFURAS, -1, 80, -1, 80];
         yield 'sulfuras built with another quality is not normalized' => [self::SULFURAS, 5, 40, 5, 40];
+        yield 'sulfuras built with negative quality is not normalized' => [self::SULFURAS, 5, -10, 5, -10];
     }
 
     /**
