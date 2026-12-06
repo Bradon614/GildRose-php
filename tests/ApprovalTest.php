@@ -4,23 +4,22 @@ declare(strict_types=1);
 
 namespace Tests;
 
+use ApprovalTests\Approvals;
 use GildedRose\GildedRose;
 use GildedRose\Item;
 use PHPUnit\Framework\TestCase;
-use ApprovalTests\Approvals;
 
 /**
- * This unit test uses [Approvals](https://github.com/approvals/ApprovalTests.php).
+ * Approval tests over the printed inventory.
  *
- * There are two test cases here with different styles:
- * <li>"foo" is more similar to the unit test from the 'Java' version
- * <li>"thirtyDays" is more similar to the TextTest from the 'Java' version
- *
- * I suggest choosing one style to develop and deleting the other.
+ * Two complementary baselines are kept on purpose: a single item after one day,
+ * where a behaviour change is easy to read, and the thirty-day fixture output,
+ * which covers every category and the way they interact. Both of them record
+ * behaviour that was read and approved by hand; they are never re-approved
+ * without checking the difference first.
  */
-class ApprovalTest extends TestCase
+final class ApprovalTest extends TestCase
 {
-
     public function testSingleItemAfterOneDay(): void
     {
         $items = [new Item('foo', 0, 0)];
@@ -34,8 +33,8 @@ class ApprovalTest extends TestCase
     {
         ob_start();
 
-        $argv = ["", "30"];
-        include(__DIR__ . '/../fixtures/texttest_fixture.php');
+        $argv = ['', '30'];
+        include __DIR__ . '/../fixtures/texttest_fixture.php';
 
         $output = ob_get_clean();
 
