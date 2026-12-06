@@ -43,27 +43,7 @@ final class GildedRose
         }
 
         if ($this->isBackstagePass($item)) {
-            // Kept inline here on purpose: this branch is extracted, unchanged,
-            // in the next refactoring step.
-            if ($item->quality < self::MAX_QUALITY) {
-                $this->increaseQuality($item, 1);
-                if ($item->sellIn < 11) {
-                    if ($item->quality < self::MAX_QUALITY) {
-                        $this->increaseQuality($item, 1);
-                    }
-                }
-                if ($item->sellIn < 6) {
-                    if ($item->quality < self::MAX_QUALITY) {
-                        $this->increaseQuality($item, 1);
-                    }
-                }
-            }
-
-            $this->decreaseSellIn($item);
-
-            if ($this->isExpired($item)) {
-                $item->quality = $item->quality - $item->quality;
-            }
+            $this->updateBackstagePass($item);
 
             return;
         }
@@ -90,6 +70,29 @@ final class GildedRose
 
         if ($this->isExpired($item)) {
             $this->increaseQuality($item, 1);
+        }
+    }
+
+    private function updateBackstagePass(Item $item): void
+    {
+        if ($item->quality < self::MAX_QUALITY) {
+            $this->increaseQuality($item, 1);
+            if ($item->sellIn < 11) {
+                if ($item->quality < self::MAX_QUALITY) {
+                    $this->increaseQuality($item, 1);
+                }
+            }
+            if ($item->sellIn < 6) {
+                if ($item->quality < self::MAX_QUALITY) {
+                    $this->increaseQuality($item, 1);
+                }
+            }
+        }
+
+        $this->decreaseSellIn($item);
+
+        if ($this->isExpired($item)) {
+            $item->quality = $item->quality - $item->quality;
         }
     }
 
