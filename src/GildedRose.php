@@ -28,21 +28,21 @@ final class GildedRose
             if ($item->name != self::AGED_BRIE and $item->name != self::BACKSTAGE_PASSES) {
                 if ($item->quality > 0) {
                     if ($item->name != self::SULFURAS) {
-                        $item->quality = $item->quality - 1;
+                        $this->decreaseQuality($item, 1);
                     }
                 }
             } else {
                 if ($item->quality < self::MAX_QUALITY) {
-                    $item->quality = $item->quality + 1;
+                    $this->increaseQuality($item, 1);
                     if ($item->name == self::BACKSTAGE_PASSES) {
                         if ($item->sellIn < 11) {
                             if ($item->quality < self::MAX_QUALITY) {
-                                $item->quality = $item->quality + 1;
+                                $this->increaseQuality($item, 1);
                             }
                         }
                         if ($item->sellIn < 6) {
                             if ($item->quality < self::MAX_QUALITY) {
-                                $item->quality = $item->quality + 1;
+                                $this->increaseQuality($item, 1);
                             }
                         }
                     }
@@ -58,7 +58,7 @@ final class GildedRose
                     if ($item->name != self::BACKSTAGE_PASSES) {
                         if ($item->quality > 0) {
                             if ($item->name != self::SULFURAS) {
-                                $item->quality = $item->quality - 1;
+                                $this->decreaseQuality($item, 1);
                             }
                         }
                     } else {
@@ -66,10 +66,28 @@ final class GildedRose
                     }
                 } else {
                     if ($item->quality < self::MAX_QUALITY) {
-                        $item->quality = $item->quality + 1;
+                        $this->increaseQuality($item, 1);
                     }
                 }
             }
         }
+    }
+
+    private function decreaseQuality(Item $item, int $amount): void
+    {
+        if ($item->quality <= 0) {
+            return;
+        }
+
+        $item->quality = max(0, $item->quality - $amount);
+    }
+
+    private function increaseQuality(Item $item, int $amount): void
+    {
+        if ($item->quality >= self::MAX_QUALITY) {
+            return;
+        }
+
+        $item->quality = min(self::MAX_QUALITY, $item->quality + $amount);
     }
 }
