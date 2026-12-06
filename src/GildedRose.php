@@ -10,6 +10,8 @@ final class GildedRose
 
     private const BACKSTAGE_PASSES = 'Backstage passes to a TAFKAL80ETC concert';
 
+    private const CONJURED = 'Conjured';
+
     private const SULFURAS = 'Sulfuras, Hand of Ragnaros';
 
     private const MAX_QUALITY = 50;
@@ -48,17 +50,29 @@ final class GildedRose
             return;
         }
 
+        if ($this->isConjured($item)) {
+            $this->updateDegradingItem($item, 2);
+
+            return;
+        }
+
         $this->updateNormalItem($item);
     }
 
     private function updateNormalItem(Item $item): void
     {
-        $this->decreaseQuality($item, 1);
+        $this->updateDegradingItem($item, 1);
+    }
+
+    private function updateDegradingItem(Item $item, int $dailyLoss): void
+    {
+        $this->decreaseQuality($item, $dailyLoss);
 
         $this->decreaseSellIn($item);
 
         if ($this->isExpired($item)) {
-            $this->decreaseQuality($item, 1);
+            // Expired items degrade twice as fast: the same loss applies twice.
+            $this->decreaseQuality($item, $dailyLoss);
         }
     }
 
@@ -108,6 +122,11 @@ final class GildedRose
     private function isBackstagePass(Item $item): bool
     {
         return $item->name == self::BACKSTAGE_PASSES;
+    }
+
+    private function isConjured(Item $item): bool
+    {
+        return str_starts_with($item->name, self::CONJURED);
     }
 
     private function isSulfuras(Item $item): bool

@@ -107,37 +107,6 @@ final class GildedRoseCharacterizationTest extends TestCase
     }
 
     /**
-     * KNOWN DISCREPANCY, to be fixed in the dedicated "Conjured" step.
-     *
-     * The kata says Conjured items lose quality twice as fast as normal items.
-     * Today they lose exactly one point per day, before and after expiration,
-     * because updateQuality() only recognizes Aged Brie, Backstage passes and
-     * Sulfuras by name.
-     *
-     * This test records the CURRENT behavior on purpose: it is the "before"
-     * picture the future fix will have to change.
-     */
-    public function testConjuredItemsCurrentlyDegradeLikeNormalItems(): void
-    {
-        $items = [
-            new Item('Conjured Mana Cake', 3, 6),
-            new Item('Conjured Mana Cake', 0, 6),
-            new Item('Conjured Mana Cake', -1, 6),
-        ];
-
-        (new GildedRose($items))->updateQuality();
-
-        $this->assertSame(2, $items[0]->sellIn);
-        $this->assertSame(5, $items[0]->quality, 'kata expects 4: Conjured loses two points per day');
-
-        $this->assertSame(-1, $items[1]->sellIn);
-        $this->assertSame(4, $items[1]->quality, 'kata expects 2: Conjured loses four points on the expiration day');
-
-        $this->assertSame(-2, $items[2]->sellIn);
-        $this->assertSame(4, $items[2]->quality, 'kata expects 2: Conjured loses two points once expired');
-    }
-
-    /**
      * The current implementation has no explicit list of known items: every name
      * that is not Aged Brie, Backstage passes or Sulfuras is handled as a normal
      * item. A typo in a name therefore changes behavior silently.
